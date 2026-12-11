@@ -21,10 +21,10 @@ async function sendAs(method, event) {
 const urls = (inCollection) => {
     const result = [];
     if(inCollection.includes("RPB")) {
-        result.push("http://test.rpb.lobid.org"); // http://host.docker.internal:9000
+        result.push("http://rpb2.hbz-nrw.de:2091"); // http://host.docker.internal:9000
     }
     if(inCollection.includes("BiblioVino")) {
-        result.push("http://test.wein.lobid.org"); // http://host.docker.internal:9000
+        result.push("http://rpb2.hbz-nrw.de:2092"); // http://host.docker.internal:9000
     }
     return result;
 }
