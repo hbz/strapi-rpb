@@ -31,4 +31,12 @@ module.exports = [
       policies: [],
     },
   },
+  {
+    method: 'GET',
+    path: '/label',
+    handler: 'lookupController.label',
+    config: {
+      policies: [],
+    },
+  },
 ];
