@@ -34,4 +34,9 @@ module.exports = ({ strapi }) => ({
         .labelFor(id) : null,
     };
   },
+  async config(ctx) {
+    ctx.body = {
+      links: strapi.config.get('plugin.lookup.links'),
+    };
+  },
 });

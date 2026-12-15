@@ -39,4 +39,12 @@ module.exports = [
       policies: [],
     },
   },
+  {
+    method: 'GET',
+    path: '/config',
+    handler: 'lookupController.config',
+    config: {
+      policies: [],
+    },
+  },
 ];

@@ -8,6 +8,7 @@ import { auth } from '@strapi/helper-plugin';
 
 import { Autocomplete, debounce } from './autocomplete';
 import SearchItem from './searchItem';
+import { useLookupLinks } from '../../links';
 import "@algolia/autocomplete-theme-classic";
 
 export default function Index({
@@ -25,6 +26,7 @@ export default function Index({
   const [err, setErr] = useState(''); 
   const [fieldValue, setFieldValue] = useState(value || '');
   const [details, setDetails] = useState('');
+  const links = useLookupLinks();
 
   const lastSegment = (uri) => uri && uri.substring(uri.lastIndexOf("/") + 1)
 
@@ -204,8 +206,8 @@ export default function Index({
         {fieldValue && fieldValue.startsWith("http") &&
           <Link isExternal target="_top" href={fieldValue}> {details || "s. Normdatenquelle"} </Link>
         }
-        {fieldValue && fieldValue.includes("/gnd/") &&
-          <Link isExternal target="_top" href={`http://test.rpb.lobid.org/search?q=_all:"${encodeURIComponent(fieldValue)}"`}>OPAC</Link>
+        {fieldValue && fieldValue.includes("/gnd/") && links?.rpb &&
+          <Link isExternal target="_top" href={`${links.rpb}/search?q=_all:"${encodeURIComponent(fieldValue)}"`}>OPAC</Link>
         }
         {fieldValue && fieldValue.trim() && !attribute.options.editable &&
           <Button 

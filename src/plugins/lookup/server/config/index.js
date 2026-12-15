@@ -13,6 +13,11 @@ module.exports = {
       rpb: env('PUSH_RPB'),
       biblioVino: env('PUSH_BIBLIOVINO'),
     },
+    links: {
+      rpb: env('LINK_RPB'),
+      biblioVino: env('LINK_BIBLIOVINO'),
+      rppd: env('LINK_RPPD'),
+    },
   }),
   validator() {},
 };
