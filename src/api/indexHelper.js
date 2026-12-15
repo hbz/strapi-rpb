@@ -19,12 +19,13 @@ async function sendAs(method, event) {
 }
 
 const urls = (inCollection) => {
+    const pushConfig = strapi.config.get('plugin.lookup.push');
     const result = [];
     if(inCollection.includes("RPB")) {
-        result.push("http://test.rpb.lobid.org"); // http://host.docker.internal:9000
+        result.push(pushConfig.rpb);
     }
     if(inCollection.includes("BiblioVino")) {
-        result.push("http://test.wein.lobid.org"); // http://host.docker.internal:9000
+        result.push(pushConfig.biblioVino);
     }
     return result;
 }

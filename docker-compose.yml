@@ -39,6 +39,13 @@ services:
         condition: service_healthy
     extra_hosts:
     - "host.docker.internal:host-gateway"
+    # Intranet hosts are not reliably resolvable through Docker's embedded DNS
+    # (127.0.0.11) - pin them in the container's /etc/hosts instead.
+    # Update the IPs if they ever change (verify with `getent hosts <name>` on the host).
+    - "quaoar11.hbz-nrw.de:10.9.0.16"
+    - "rpb1.hbz-nrw.de:10.9.1.101"
+    - "rpb2.hbz-nrw.de:10.9.1.102"
+    - "metadaten-nrw.hbz-nrw.de:10.9.0.40"
       
   strapi-rpbDB:
     container_name: strapi-rpbDB

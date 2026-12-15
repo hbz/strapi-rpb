@@ -6,6 +6,7 @@ import PluginIcon from './components/PluginIcon';
 import { Typography, Link, Button } from '@strapi/design-system';
 import { useCMEditViewDataManager } from "@strapi/helper-plugin";
 import { useSelector } from "react-redux";
+import { useLookupLinks } from "./links";
 
 const name = pluginPkg.strapi.name;
 const date = (s) => {
@@ -262,34 +263,42 @@ export default {
 
     app.injectContentManagerComponent('editView', 'informations', {
       name: 'additional-links',
-      Component: () => ["article", "person", "independent-work", "external-record"].find(t => useCMEditViewDataManager().slug.includes(t)) ? (
-        <p>
-          <br /><Link target="_blank" href={
-            `${strapi.backendURL}/api/${useCMEditViewDataManager().slug.split('.').pop()}s?filters[id][$eq]=${useCMEditViewDataManager().initialData.id}&populate=*`
-          }>JSON</Link>
-          <br /><Link target="_blank" href={
-            useCMEditViewDataManager().initialData.rppdId ?
-              `https://rppd.lobid.org/${useCMEditViewDataManager().initialData.rppdId}` :
-              useCMEditViewDataManager().initialData.inCollection && useCMEditViewDataManager().initialData.inCollection==='nur BiblioVino' ?
-              `http://test.wein.lobid.org/${useCMEditViewDataManager().initialData.rpbId}` :
-              `http://test.rpb.lobid.org/${useCMEditViewDataManager().initialData.rpbId}`
-          }>OPAC</Link>
-        </p>
-      ) : (<p />),
+      Component: () => {
+        const { slug, initialData } = useCMEditViewDataManager();
+        const links = useLookupLinks();
+        return ["article", "person", "independent-work", "external-record"].find(t => slug.includes(t)) ? (
+          <p>
+            <br /><Link target="_blank" href={
+              `${strapi.backendURL}/api/${slug.split('.').pop()}s?filters[id][$eq]=${initialData.id}&populate=*`
+            }>JSON</Link>
+            <br /><Link target="_blank" href={
+              initialData.rppdId && links?.rppd ?
+                `${links.rppd}/${initialData.rppdId}` :
+                initialData.inCollection && initialData.inCollection==='nur BiblioVino' && links?.biblioVino ?
+                `${links.biblioVino}/${initialData.rpbId}` :
+                links?.rpb ? `${links.rpb}/${initialData.rpbId}` : undefined
+            }>OPAC</Link>
+          </p>
+        ) : (<p />);
+      },
     });
 
     app.injectContentManagerComponent('editView', 'informations', {
       name: 'additional-links-authorities',
-      Component: () => ["rpb-authority"].find(t => useCMEditViewDataManager().slug.includes(t)) ? (
-        <p>
-          <br /><Link target="_blank" href={
-            `${strapi.backendURL}/api/rpb-authorities?filters[id][$eq]=${useCMEditViewDataManager().initialData.id}&populate=*`
-          }>JSON</Link>
-          <br /><Link target="_blank" href={
-            `http://test.rpb.lobid.org/search?q="http://rpb.lobid.org/sw/${encodeURIComponent(useCMEditViewDataManager().initialData.rpbId)}"`
-          }>OPAC</Link>
-        </p>
-      ) : (<p />),
+      Component: () => {
+        const { slug, initialData } = useCMEditViewDataManager();
+        const links = useLookupLinks();
+        return ["rpb-authority"].find(t => slug.includes(t)) ? (
+          <p>
+            <br /><Link target="_blank" href={
+              `${strapi.backendURL}/api/rpb-authorities?filters[id][$eq]=${initialData.id}&populate=*`
+            }>JSON</Link>
+            <br /><Link target="_blank" href={
+              links?.rpb ? `${links.rpb}/search?q="http://rpb.lobid.org/sw/${encodeURIComponent(initialData.rpbId)}"` : undefined
+            }>OPAC</Link>
+          </p>
+        ) : (<p />);
+      },
     });
 
     app.injectContentManagerComponent('listView', 'actions', {

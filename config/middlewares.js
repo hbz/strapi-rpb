@@ -16,6 +16,7 @@ module.exports = [
             'rpb.lobid.org',
             'lobid.org',
             'www.hbz-nrw.de',
+            '*.hbz-nrw.de:*',
             'gnd.network',
           ],
           'media-src': ["'self'", 'data:', 'blob:'],

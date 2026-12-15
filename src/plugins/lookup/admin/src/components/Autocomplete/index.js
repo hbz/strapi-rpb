@@ -8,6 +8,7 @@ import { auth } from '@strapi/helper-plugin';
 
 import { Autocomplete, debounce } from './autocomplete';
 import SearchItem from './searchItem';
+import { useLookupLinks } from '../../links';
 import "@algolia/autocomplete-theme-classic";
 
 export default function Index({
@@ -25,9 +26,9 @@ export default function Index({
   const [err, setErr] = useState(''); 
   const [fieldValue, setFieldValue] = useState(value || '');
   const [details, setDetails] = useState('');
+  const links = useLookupLinks();
 
   const lastSegment = (uri) => uri && uri.substring(uri.lastIndexOf("/") + 1)
-  const uriFragment = (uri) => uri && uri.substring(uri.lastIndexOf("#") + 1)
 
   const callLookupLobid = async (path, query, filter, logo) => {
     const q = query.startsWith("http") ? `"${query}"` : query.replace(/([()\[\]!?:/])/g, "\\$1");
@@ -163,28 +164,22 @@ export default function Index({
   useEffect(() => {
     const fetchData = async () => {
       setDetails('');
-      const supportedIdPrefixes = {
-        "https://d-nb.info/gnd/": {url: `https://lobid.org/gnd/search?format=json&q=id:"${fieldValue}"`, test: (r) => r.member && r.member.length > 0, process: (r) => r.member[0].preferredName},
-        "http://rppd.lobid.org/": {url: `https://rppd.lobid.org/search?format=json&q=rppdId:"${lastSegment(fieldValue)}"+OR+gndIdentifier:"${lastSegment(fieldValue)}"`, test: (r) => r.member && r.member.length > 0, process: (r) => r.member[0].preferredName},
-        "http://lobid.org/resources": {url: `https://lobid.org/resources/${lastSegment(fieldValue)}.json`, test: (r) => r, process: (r) => r.title},
-        "http://rpb.lobid.org": {url: `https://rpb.lobid.org/${lastSegment(fieldValue)}?format=json`, test: (r) => r.member && r.member.length > 0, process: (r) => r.member[0].title},
-        "http://rpb.lobid.org/sw/": {url: `${strapi.backendURL}/api/rpb-authorities?pagination[limit]=1&filters[rpbId][$eq]=${lastSegment(fieldValue)}`, test: (r) => r.data.length > 0, process: (r) => r.data[0].attributes.preferredName},
-        "http://purl.org/lobid/rpb": {url: `${strapi.backendURL}/api/rpb-notations?pagination[limit]=1&filters[uri][$endsWith]=${uriFragment(fieldValue)}`, test: (r) => r.data.length > 0, process: (r) => r.data[0].attributes.prefLabel},
-        "https://rpb.lobid.org/spatial": {url: `${strapi.backendURL}/api/rpb-spatials?pagination[limit]=1&filters[uri][$endsWith]=${uriFragment(fieldValue)}`, test: (r) => r.data.length > 0, process: (r) => r.data[0].attributes.prefLabel},
-        "https://w3id.org/lobid/rpb-fachgebiete/": {url: `${strapi.backendURL}/api/fachgebiete?pagination[limit]=1&filters[uri][$eq]=${fieldValue}`, test: (r) => r.data.length > 0, process: (r) => r.data[0].attributes.prefLabel}
-      };
-      for (const idPrefix in supportedIdPrefixes) {
-        if(fieldValue && fieldValue.startsWith(idPrefix)) {
-          const response = await fetch(supportedIdPrefixes[idPrefix].url);
-          if (!response.ok) {
-            console.log(`Error! status: ${response.status}`);
-            return;
-          }
-          const result = await response.json();
-          if(supportedIdPrefixes[idPrefix].test(result)) {
-            setDetails(supportedIdPrefixes[idPrefix].process(result));
-          }
+      if (!fieldValue) return;
+      try {
+        const response = await fetch(`${strapi.backendURL}/lookup/label?id=${encodeURIComponent(fieldValue)}`, {
+          headers: { 'Authorization': `Bearer ${auth.getToken()}` },
+        });
+        if (!response.ok) {
+          console.log(`Error! status: ${response.status}`);
+          return;
         }
+        const { label } = await response.json();
+        // label is the internal url on lookup failure - don't display that
+        if (label && !label.startsWith('http')) {
+          setDetails(label);
+        }
+      } catch (err) {
+        console.log(`Error! ${err.message}`);
       }
     };
 
@@ -211,8 +206,8 @@ export default function Index({
         {fieldValue && fieldValue.startsWith("http") &&
           <Link isExternal target="_top" href={fieldValue}> {details || "s. Normdatenquelle"} </Link>
         }
-        {fieldValue && fieldValue.includes("/gnd/") &&
-          <Link isExternal target="_top" href={`http://test.rpb.lobid.org/search?q=_all:"${encodeURIComponent(fieldValue)}"`}>OPAC</Link>
+        {fieldValue && fieldValue.includes("/gnd/") && links?.rpb &&
+          <Link isExternal target="_top" href={`${links.rpb}/search?q=_all:"${encodeURIComponent(fieldValue)}"`}>OPAC</Link>
         }
         {fieldValue && fieldValue.trim() && !attribute.options.editable &&
           <Button 
